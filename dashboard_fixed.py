@@ -263,10 +263,7 @@ dd_limit = st.sidebar.slider(
     step=1.0,
     help="Flags a risk alert if maximum drawdown breaches this negative threshold (e.g., 15% = -15.0% drawdown).",
 )
-RISK_LIMIT_NOTE = (
-    "Why this limit: [write your group's reason, e.g. set well below the drawdown that "
-    "buy-and-hold on the equity assets reached in training, so the alert fires early.]"
-)
+
 st.sidebar.caption(RISK_LIMIT_NOTE)
 graph_choices = st.sidebar.multiselect(
     "5. Optional Charts to Display",
