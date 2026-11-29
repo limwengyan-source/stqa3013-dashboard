@@ -264,7 +264,6 @@ dd_limit = st.sidebar.slider(
     help="Flags a risk alert if maximum drawdown breaches this negative threshold (e.g., 15% = -15.0% drawdown).",
 )
 
-st.sidebar.caption(RISK_LIMIT_NOTE)
 graph_choices = st.sidebar.multiselect(
     "5. Optional Charts to Display",
     options=[
