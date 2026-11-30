@@ -432,7 +432,6 @@ for p_label, p_csv in period_csv_map.items():
     pk_r = ew_curve.cummax()
     dd_r = ((ew_curve - pk_r) / pk_r).min()
     submission_rows.append({
-        "group_id": GROUP_ID,
         "asset": "portfolio",
         "strategy_type": "human",
         "strategy_name": "equal weight",
