@@ -127,8 +127,8 @@ def performance_metrics(df, is_benchmark=False):
     daily = df["Strategy_Return"].dropna()
     vol = daily.std() * np.sqrt(252)
     if np.isnan(vol) or vol < 0.05:
-    sharpe = 0.0
-else:
+        sharpe = 0.0
+    else:
     sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / vol
 sharpe = max(min(sharpe, 5.0), -5.0)
     peak = portfolio.cummax()
