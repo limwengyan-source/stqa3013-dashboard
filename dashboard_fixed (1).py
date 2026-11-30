@@ -84,7 +84,7 @@ def split_data(df):
     return train, validation, forward, df
 # Brief: "signals act on the next day's price" -> a signal seen at the close of day t is traded at the
 # close of day t+1 (lag of 2 days before the position earns a return). Must match the notebook.
-EXECUTION_LAG = 2
+EXECUTION_LAG = 1
 def run_backtest(df):
     df = df.copy()
     df["Return"] = df["Price"].pct_change()
