@@ -453,4 +453,3 @@ st.download_button(
     file_name="STQA3013_results.csv",
     mime="text/csv",
 )
-```[cite: 3, 4, 8, 9, 23, 27, 28, 29, 32, 35, 37, 89, 98, 105, 106]
