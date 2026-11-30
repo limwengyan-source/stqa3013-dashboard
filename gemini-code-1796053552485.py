@@ -11,7 +11,6 @@ st.set_page_config(
     layout="wide",
 )
 
-GROUP_ID = "G01"  # Update with your actual group ID before submission
 INITIAL_CAPITAL = 10000
 RISK_FREE_RATE = 0.03
 TRANSACTION_COST = 0.002
