@@ -398,7 +398,6 @@ submission_rows = []
 for _, r in results_df.iterrows():
     s_type = r["Strategy"].lower()
     submission_rows.append({
-        "group_id": GROUP_ID,
         "asset": r["Asset"],
         "strategy_type": s_type,
         "strategy_name": strategy_label_map[r["Strategy"]],
