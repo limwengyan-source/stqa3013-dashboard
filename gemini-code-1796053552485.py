@@ -164,7 +164,7 @@ def performance_metrics(df, is_benchmark=False):
 # ==========================================================
 st.title("STQA3013 Interactive Investment & Strategy Monitoring Dashboard")
 st.caption(
-    f"Group: {GROUP_ID} | Initial Capital: RM {INITIAL_CAPITAL:,} | "
+    f"Group: | Initial Capital: RM {INITIAL_CAPITAL:,} | "
     f"Risk-Free Rate: {RISK_FREE_RATE*100:.1f}% | Transaction Cost: {TRANSACTION_COST*100:.2f}%"
 )
 
