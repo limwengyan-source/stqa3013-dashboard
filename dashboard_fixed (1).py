@@ -129,8 +129,8 @@ def performance_metrics(df, is_benchmark=False):
     if np.isnan(vol) or vol < 0.05:
         sharpe = 0.0
     else:
-    sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / vol
-sharpe = max(min(sharpe, 5.0), -5.0)
+        sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / vol
+    sharpe = max(min(sharpe, 5.0), -5.0)
     peak = portfolio.cummax()
     max_dd = ((portfolio - peak) / peak).min()
     if is_benchmark:
