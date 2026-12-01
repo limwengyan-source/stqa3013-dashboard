@@ -112,7 +112,8 @@ def run_period(df, strategy_fn, period_name):
     elif "full" in key or "all" in key or "history" in key:
         sliced = full
     else:
-        raise ValueError(f"Unknown period_name: {period_name!r}")
+        st.warning(f"Unexpected period_name={period_name!r}; defaulting to Full History.")
+        sliced = full
 
     return run_backtest(strategy_fn(sliced))
 def performance_metrics(df, is_benchmark=False):
