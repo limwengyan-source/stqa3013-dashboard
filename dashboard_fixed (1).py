@@ -100,51 +100,57 @@ PERIOD_BOUNDS = {
     "Calibration": ("2016-01-01", "2025-12-31"),  # only used to set portfolio weights for the forward test
 }
 def run_period(df, strategy_fn, period_name):
-    """Indicators and signals are computed on the FULL history, then one period is cut out,
-    so MA200 is available from day 1 of the Validation / Forward periods."""
-    d = df.copy()
-    d["Date"] = pd.to_datetime(d["Date"])
-    d = d.sort_values("Date").set_index("Date")
-    full = run_backtest(strategy_fn(d))
-    if period_name == "Full History":
-        return full
-    start, end = PERIOD_BOUNDS[period_name]
-    part = full.loc[start:end].copy()
-    part["Portfolio"] = INITIAL_CAPITAL * (1 + part["Strategy_Return"].fillna(0)).cumprod()
-    return part
+    train, validation, forward, full = split_data(df)
+    period_map = {
+        "Training": train,
+        "Validation": validation,
+        "Forward Test": forward,
+        "Full History": full,
+    }
+    sliced = period_map[period_name]
+    return run_backtest(strategy_fn(sliced))
 def performance_metrics(df, is_benchmark=False):
     portfolio = df["Portfolio"].dropna()
     if len(portfolio) < 2:
-        return {"Return %": np.nan, "Annual Return %": np.nan, "Sharpe": np.nan,
-                "Max DD %": np.nan, "Trades": 0, "Win Rate %": np.nan}
-    total_return = portfolio.iloc[-1] / INITIAL_CAPITAL - 1
+        return {
+            "Return %": np.nan,
+            "Annual Return %": np.nan,
+            "Sharpe": np.nan,
+            "Max DD %": np.nan,
+            "Trades": 0,
+            "Win Rate %": np.nan,
+        }
+
+    total_return = portfolio.iloc[-1] / portfolio.iloc[0] - 1
     annual_return = (1 + total_return) ** (252 / len(portfolio)) - 1
-    daily = df["Strategy_Return"].dropna()
-    vol = daily.std() * np.sqrt(252)
-    if np.isnan(vol) or vol < 1e-8:
+
+    daily = portfolio.pct_change().dropna()
+    annual_volatility = daily.std() * np.sqrt(252)
+    if np.isnan(annual_volatility) or annual_volatility <= 0:
         sharpe = 0.0
     else:
-        sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / vol
+        sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / annual_volatility
     sharpe = max(min(sharpe, 5.0), -5.0)
-    peak = portfolio.cummax()
-    max_dd = ((portfolio - peak) / peak).min()
-    if is_benchmark:
-        n_trades, win_rate = 1, np.nan
-    else:
-        n_trades = int(df["Entry"].sum())
-        if n_trades > 0:
-            entered = df.loc[df["Entry"] == 1, "Trade_ID"]
-            trade_ret = (1 + df["Strategy_Return"]).groupby(df["Trade_ID"]).prod() - 1
-            trade_ret = trade_ret[trade_ret.index.isin(entered)]
-            win_rate = (trade_ret > 0).mean() * 100
-        else:
-            win_rate = np.nan
-    return {"Return %": round(total_return * 100, 2),
-            "Annual Return %": round(annual_return * 100, 2),
-            "Sharpe": round(sharpe, 2) if not np.isnan(sharpe) else np.nan,
-            "Max DD %": round(max_dd * 100, 2),
-            "Trades": n_trades,
-            "Win Rate %": round(win_rate, 2) if not np.isnan(win_rate) else np.nan}
+
+    rolling_peak = portfolio.cummax()
+    drawdown = (portfolio - rolling_peak) / rolling_peak
+    max_drawdown = drawdown.min()
+
+    wins = (daily > 0).sum()
+    losses = (daily < 0).sum()
+    total_days = wins + losses
+    win_rate = 0.0 if total_days == 0 else (wins / total_days) * 100
+
+    n_trades = 1 if is_benchmark else int(df["Entry"].sum())
+
+    return {
+        "Return %": round(total_return * 100, 2),
+        "Annual Return %": round(annual_return * 100, 2),
+        "Sharpe": round(sharpe, 2),
+        "Max DD %": round(max_drawdown * 100, 2),
+        "Trades": n_trades,
+        "Win Rate %": round(win_rate, 2),
+    }
 @st.cache_data(show_spinner=False)
 def build_portfolio_schemes(datasets, selected_assets, period_name, best_strategy_lookup):
     """
