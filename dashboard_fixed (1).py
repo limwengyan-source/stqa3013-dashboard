@@ -105,14 +105,13 @@ def run_period(df, strategy_fn, period_name):
 
     if "train" in key:
         sliced = train
-    elif "val" in key:
+    elif "val" in key or "calib" in key:
         sliced = validation
     elif "forward" in key or "test" in key:
         sliced = forward
     elif "full" in key or "all" in key or "history" in key:
         sliced = full
     else:
-        st.warning(f"Unexpected period_name={period_name!r}; defaulting to Full History.")
         sliced = full
 
     return run_backtest(strategy_fn(sliced))
