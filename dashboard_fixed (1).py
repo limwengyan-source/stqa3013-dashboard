@@ -508,16 +508,25 @@ if "Cumulative Return Comparison (All Assets)" in graph_choices and selected_por
     ax.grid(True, alpha=0.3)
     ax.legend()
     st.pyplot(fig, clear_figure=True)
-if "Asset Correlation Heatmap" in graph_choices and len(selected_portfolio_assets) >= 2:
-    st.markdown(f"### Asset Return Correlation Heatmap ({period_choice})")
-    price_df = pd.DataFrame({
-        asset: get_period_slice(datasets[asset], period_choice)["Price"]
-        for asset in selected_portfolio_assets
-    }).sort_index()
-    ret_df = price_df.pct_change()
-    corr = ret_df.corr()
-    fig, ax = plt.subplots(figsize=(10, 7))
-    sns.heatmap(corr, annot=True, cmap="YlGn", linewidths=0.5, fmt=".2f", ax=ax)
+if "Asset Correlation Heatmap" in graph_choices and len(datasets) >= 2:
+    st.markdown("### Correlation Heatmap of Asset Returns")
+    returns = pd.DataFrame()
+    for asset, df in datasets.items():
+        returns[asset] = df["Price"].pct_change()
+    corr_matrix = returns.corr()
+
+    st.dataframe(corr_matrix.round(3), use_container_width=True)
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    sns.heatmap(
+        corr_matrix,
+        annot=True,
+        cmap="RdYlGn",
+        center=0,
+        linewidths=0.5,
+        fmt=".2f",
+        ax=ax,
+    )
     ax.set_title("Correlation Heatmap of Asset Returns")
     plt.tight_layout()
     st.pyplot(fig, clear_figure=True)
