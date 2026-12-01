@@ -121,7 +121,7 @@ def performance_metrics(df, is_benchmark=False):
     annual_return = (1 + total_return) ** (252 / len(portfolio)) - 1
     daily = df["Strategy_Return"].dropna()
     vol = daily.std() * np.sqrt(252)
-    if np.isnan(vol) or vol < 0.05:
+    if np.isnan(vol) or vol < 1e-8:
         sharpe = 0.0
     else:
         sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / vol
