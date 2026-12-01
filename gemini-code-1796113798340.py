@@ -118,7 +118,7 @@ def performance_metrics(df: pd.DataFrame) -> dict:
     daily = portfolio.pct_change().dropna()
     annual_volatility = daily.std() * np.sqrt(252)
 
-    if np.isnan(annual_volatility) or annual_volatility <= 0:
+    if np.isnan(annual_volatility) or annual_volatility<=0:
         sharpe = 0.0
     else:
         sharpe = (daily.mean() * 252 - RISK_FREE_RATE) / annual_volatility
