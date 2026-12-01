@@ -509,12 +509,12 @@ if "Cumulative Return Comparison (All Assets)" in graph_choices and selected_por
     ax.legend()
     st.pyplot(fig, clear_figure=True)
 if "Asset Correlation Heatmap" in graph_choices and len(selected_portfolio_assets) >= 2:
-    st.markdown(f"### Correlation Heatmap of Asset Returns ({period_choice})")
-    price_series = {}
-    for asset in selected_portfolio_assets:
-        sub = get_period_slice(datasets[asset], period_choice)
-        price_series[asset] = sub["Price"].pct_change()
-    ret_df = pd.DataFrame(price_series)
+    st.markdown("### Correlation Heatmap of Asset Returns (Full History)")
+    price_df = pd.DataFrame({
+        asset: datasets[asset].set_index("Date")["Price"]
+        for asset in selected_portfolio_assets
+    }).sort_index()
+    ret_df = price_df.pct_change()
     corr = ret_df.corr()
     fig, ax = plt.subplots(figsize=(10, 7))
     sns.heatmap(corr, annot=True, cmap="YlGn", linewidths=0.5, fmt=".2f", ax=ax)
