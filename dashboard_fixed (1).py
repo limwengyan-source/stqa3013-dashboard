@@ -102,20 +102,18 @@ PERIOD_BOUNDS = {
 def run_period(df, strategy_fn, period_name):
     train, validation, forward, full = split_data(df)
     key = str(period_name).strip().lower()
-    period_map = {
-        "training": train,
-        "train": train,
-        "validation": validation,
-        "val": validation,
-        "forward test": forward,
-        "forward": forward,
-        "test": forward,
-        "full history": full,
-        "full": full,
-    }
-    if key not in period_map:
+
+    if "train" in key:
+        sliced = train
+    elif "val" in key:
+        sliced = validation
+    elif "forward" in key or "test" in key:
+        sliced = forward
+    elif "full" in key or "all" in key or "history" in key:
+        sliced = full
+    else:
         raise ValueError(f"Unknown period_name: {period_name!r}")
-    sliced = period_map[key]
+
     return run_backtest(strategy_fn(sliced))
 def performance_metrics(df, is_benchmark=False):
     portfolio = df["Portfolio"].dropna()
