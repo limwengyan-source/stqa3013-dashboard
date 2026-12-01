@@ -32,11 +32,6 @@ def load_datasets():
             continue
         df = pd.read_csv(filename)
         df.columns = df.columns.str.strip()
-        if asset == "MAYBANK":
-            # The MAYBANK file has an extra helper column called "Price" that is NOT the share price.
-            # Use the split/dividend-adjusted close instead (same as the notebook).
-            adj_col = [c for c in df.columns if c.startswith("Adj Close")][0]
-            df["Price"] = df[adj_col]
         df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
         df["Price"] = (
             df["Price"]
