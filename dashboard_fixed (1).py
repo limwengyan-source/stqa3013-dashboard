@@ -515,8 +515,6 @@ if "Asset Correlation Heatmap" in graph_choices and len(datasets) >= 2:
         returns[asset] = df["Price"].pct_change()
     corr_matrix = returns.corr()
 
-    st.dataframe(corr_matrix.round(3), use_container_width=True)
-
     fig, ax = plt.subplots(figsize=(10, 8))
     sns.heatmap(
         corr_matrix,
