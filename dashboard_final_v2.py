@@ -302,9 +302,12 @@ st.caption(
 )
 
 datasets = load_datasets()
-train, validation, forward = split_data(
-    maybank
-)
+maybank = datasets["MAYBANK"]
+train, validation, forward, _ = split_data(maybank)
+
+print("Start price:", train["Price"].iloc[0])
+print("End price:", train["Price"].iloc[-1])
+print("Return %:", (train["Price"].iloc[-1] / train["Price"].iloc[0] - 1) * 100)
 if not datasets:
     st.error("No CSV files found in the repository root. Please check your uploaded CSV files.")
     st.stop()
