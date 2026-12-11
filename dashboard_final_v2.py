@@ -302,6 +302,9 @@ st.caption(
 )
 
 datasets = load_datasets()
+train, validation, forward = split_data(
+    maybank
+)
 if not datasets:
     st.error("No CSV files found in the repository root. Please check your uploaded CSV files.")
     st.stop()
